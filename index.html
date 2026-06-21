@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kozhipatt's Go West 2026</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Georgia', serif;
+    background: #F8F6F1;
+    color: #1C1917;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: #1C1917;
+    color: #F8F6F1;
+    padding: 28px 24px 20px;
+    text-align: center;
+  }
+  .header-eyebrow {
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: #A8A29E;
+    margin-bottom: 6px;
+  }
+  .header h1 {
+    font-size: clamp(20px, 4vw, 28px);
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 4px;
+  }
+  .header-sub {
+    font-size: 12px;
+    color: #A8A29E;
+    line-height: 1.5;
+  }
+  .header-stats {
+    margin-top: 16px;
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .stat-pill {
+    background: #292524;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    color: #D6D3D1;
+    font-family: 'Courier New', monospace;
+  }
+
+  /* NAV TABS */
+  .tab-nav {
+    background: #292524;
+    display: flex;
+    justify-content: center;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tab-nav::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    padding: 12px 20px;
+    background: transparent;
+    color: #A8A29E;
+    border: none;
+    cursor: pointer;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    font-weight: 400;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .tab-btn.active {
+    background: #F8F6F1;
+    color: #1C1917;
+    font-weight: 700;
+  }
+
+  /* MAIN CONTENT */
+  .main { max-width: 780px; margin: 0 auto; padding: 0 0 60px; }
+
+  /* DAY SELECTOR */
+  .day-selector {
+    display: flex;
+    overflow-x: auto;
+    padding: 16px 16px 0;
+    gap: 8px;
+    scrollbar-width: none;
+  }
+  .day-selector::-webkit-scrollbar { display: none; }
+  .day-btn {
+    flex-shrink: 0;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background: #E7E5E4;
+    color: #57534E;
+    cursor: pointer;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.3;
+    min-width: 68px;
+    transition: all 0.15s;
+  }
+  .day-btn .day-sub { font-weight: 400; font-size: 10px; opacity: 0.85; }
+
+  /* DAY HEADER */
+  .day-header {
+    margin: 16px 16px 0;
+    border-radius: 12px;
+    padding: 20px;
+    color: white;
+  }
+  .day-header-eyebrow {
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    opacity: 0.75;
+    margin-bottom: 4px;
+  }
+  .day-header h2 { font-size: clamp(18px, 3vw, 22px); font-weight: 700; margin-bottom: 12px; }
+  .day-meta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .day-meta-pill {
+    background: rgba(255,255,255,0.15);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+  .day-meta-pill.alarm { background: rgba(255,255,255,0.25); font-weight: 700; }
+  .day-hotel { margin-top: 8px; font-size: 12px; opacity: 0.85; }
+
+  /* TIMELINE */
+  .timeline { padding: 16px; }
+  .timeline-row { display: flex; gap: 12px; margin-bottom: 4px; }
+  .timeline-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 56px;
+    flex-shrink: 0;
+  }
+  .timeline-time {
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.2;
+    padding-top: 14px;
+  }
+  .timeline-line { width: 2px; flex: 1; background: #E7E5E4; margin: 4px 0; }
+  .timeline-card {
+    flex: 1;
+    background: white;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    border-left: 3px solid;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .timeline-card-inner { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .timeline-card-title { font-weight: 700; font-size: 14px; margin-bottom: 0; }
+  .timeline-card-title.has-note { margin-bottom: 4px; }
+  .timeline-card-note { font-size: 12px; color: #78716C; line-height: 1.5; }
+  .maps-btn {
+    flex-shrink: 0;
+    background: #F0FDF4;
+    border: 1px solid #BBF7D0;
+    color: #15803D;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    text-decoration: none;
+    font-family: 'Courier New', monospace;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .maps-btn:hover { background: #DCFCE7; }
+
+  /* DAY NAV */
+  .day-nav { display: flex; justify-content: space-between; padding: 0 16px; margin-top: 8px; }
+  .nav-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    color: white;
+    transition: opacity 0.15s;
+  }
+  .nav-btn:disabled { background: #E7E5E4 !important; color: #A8A29E; cursor: default; }
+
+  /* HOTELS */
+  .hotels-container { max-width: 700px; margin: 0 auto; padding: 24px 16px; }
+  .hotels-title { font-family: 'Courier New', monospace; font-size: 13px; letter-spacing: 2px; color: #78716C; margin-bottom: 16px; font-weight: 400; }
+  .hotel-card { border-radius: 8px; overflow: hidden; margin-bottom: 10px; border: 1px solid; }
+  .hotel-card-header {
+    padding: 5px 14px;
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    color: white;
+  }
+  .hotel-card-body { padding: 12px 14px; }
+  .hotel-city { font-weight: 700; font-size: 15px; margin-bottom: 2px; }
+  .hotel-name { font-size: 14px; color: #57534E; margin-bottom: 2px; }
+  .hotel-address { font-size: 12px; color: #78716C; margin-bottom: 8px; }
+  .hotel-links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .hotel-link {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-family: 'Courier New', monospace;
+    color: white;
+  }
+  .hotel-phone {
+    font-size: 12px;
+    background: #1C1917;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+  }
+  .also-book {
+    background: #1C1917;
+    color: #F8F6F1;
+    border-radius: 8px;
+    padding: 16px;
+    margin-top: 16px;
+  }
+  .also-book-title { font-family: 'Courier New', monospace; font-size: 11px; letter-spacing: 2px; color: #A8A29E; margin-bottom: 10px; }
+  .also-book-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; font-size: 13px; }
+  .also-book-link { font-size: 11px; padding: 4px 10px; border-radius: 4px; text-decoration: none; font-family: 'Courier New', monospace; color: white; }
+
+  /* PACKING LIST */
+  .pack-container { max-width: 700px; margin: 0 auto; padding: 24px 16px; }
+  .pack-title { font-family: 'Courier New', monospace; font-size: 13px; letter-spacing: 2px; color: #78716C; margin-bottom: 6px; font-weight: 400; }
+  .pack-subtitle { font-size: 12px; color: #A8A29E; margin-bottom: 20px; }
+
+  .pack-add-form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .pack-add-input {
+    flex: 1;
+    min-width: 180px;
+    padding: 10px 14px;
+    border: 2px solid #E7E5E4;
+    border-radius: 8px;
+    font-family: 'Georgia', serif;
+    font-size: 14px;
+    background: white;
+    color: #1C1917;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .pack-add-input:focus { border-color: #1C1917; }
+  .pack-cat-select {
+    padding: 10px 14px;
+    border: 2px solid #E7E5E4;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    background: white;
+    color: #1C1917;
+    outline: none;
+    cursor: pointer;
+  }
+  .pack-add-btn {
+    padding: 10px 20px;
+    background: #1C1917;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.15s;
+  }
+  .pack-add-btn:hover { opacity: 0.85; }
+
+  .pack-progress {
+    background: white;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    border: 1px solid #E7E5E4;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .pack-progress-bar-wrap { flex: 1; background: #E7E5E4; border-radius: 10px; height: 8px; overflow: hidden; }
+  .pack-progress-bar { height: 100%; background: #065F46; border-radius: 10px; transition: width 0.3s; }
+  .pack-progress-label { font-family: 'Courier New', monospace; font-size: 12px; color: #78716C; white-space: nowrap; }
+
+  .pack-section { margin-bottom: 24px; }
+  .pack-section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .pack-section-title {
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    font-weight: 700;
+    color: #57534E;
+    text-transform: uppercase;
+  }
+  .pack-section-count {
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    color: #A8A29E;
+    background: #E7E5E4;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+  .pack-section-chevron { margin-left: auto; color: #A8A29E; font-size: 12px; transition: transform 0.2s; }
+  .pack-section-chevron.open { transform: rotate(90deg); }
+
+  .pack-items { display: flex; flex-direction: column; gap: 4px; }
+  .pack-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: white;
+    border-radius: 8px;
+    padding: 10px 12px;
+    border: 1px solid #E7E5E4;
+    transition: all 0.15s;
+  }
+  .pack-item.packed { background: #F0FDF4; border-color: #BBF7D0; }
+  .pack-item.packed .pack-item-label { text-decoration: line-through; color: #86EFAC; }
+  .pack-check {
+    width: 18px;
+    height: 18px;
+    border: 2px solid #D6D3D1;
+    border-radius: 4px;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    background: white;
+  }
+  .pack-check.checked { background: #065F46; border-color: #065F46; }
+  .pack-check.checked::after { content: '✓'; color: white; font-size: 11px; font-weight: 700; }
+  .pack-item-emoji { font-size: 16px; flex-shrink: 0; }
+  .pack-item-label { flex: 1; font-size: 14px; line-height: 1.4; }
+  .pack-item-note { font-size: 11px; color: #A8A29E; }
+  .pack-item-urgent {
+    font-family: 'Courier New', monospace;
+    font-size: 9px;
+    background: #FEE2E2;
+    color: #991B1B;
+    padding: 2px 6px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .pack-delete {
+    background: none;
+    border: none;
+    color: #D6D3D1;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 2px 4px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    transition: color 0.15s;
+  }
+  .pack-delete:hover { color: #EF4444; }
+
+  .pack-reset {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #E7E5E4;
+  }
+  .pack-reset-label { font-size: 12px; color: #A8A29E; }
+  .pack-reset-btn {
+    padding: 8px 16px;
+    background: white;
+    color: #78716C;
+    border: 1px solid #E7E5E4;
+    border-radius: 6px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .pack-reset-btn:hover { border-color: #EF4444; color: #EF4444; }
+
+  /* HIDDEN */
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-eyebrow">JUNE 27 — JULY 5, 2026</div>
+  <h1>🏔️ Kozhipatt's Go West 2026</h1>
+  <div class="header-sub">Rapid City → Badlands → Rushmore → Devils Tower → TR NP → Glendive → Old Faithful → Roosevelt → Teton → Craters → Boise</div>
+  <div class="header-stats">
+    <span class="stat-pill">🚗 ~1,530 miles</span>
+    <span class="stat-pill">🏞️ 7 National Parks</span>
+    <span class="stat-pill">🛏️ 8 Nights</span>
+    <span class="stat-pill">⏰ 3 Early Starts</span>
+  </div>
+</div>
+
+<nav class="tab-nav">
+  <button class="tab-btn active" onclick="showTab('itinerary')">📅 ITINERARY</button>
+  <button class="tab-btn" onclick="showTab('hotels')">🏨 HOTELS</button>
+  <button class="tab-btn" onclick="showTab('packing')">🎒 PACKING</button>
+</nav>
+
+<!-- ITINERARY TAB -->
+<div id="tab-itinerary" class="main">
+  <div class="day-selector" id="day-selector"></div>
+  <div id="day-header" class="day-header"></div>
+  <div id="timeline" class="timeline"></div>
+  <div class="day-nav">
+    <button class="nav-btn" id="prev-btn" onclick="changeDay(-1)" style="background:#1C1917">← Previous</button>
+    <button class="nav-btn" id="next-btn" onclick="changeDay(1)">Next →</button>
+  </div>
+</div>
+
+<!-- HOTELS TAB -->
+<div id="tab-hotels" class="hidden">
+  <div class="hotels-container">
+    <div class="hotels-title">ALL 8 NIGHTS</div>
+    <div id="hotels-list"></div>
+    <div class="also-book">
+      <div class="also-book-title">ALSO BOOK</div>
+      <div class="also-book-row">
+        <span>🕳️ Wind Cave Tour (Mon 6/29)</span>
+        <a href="https://recreation.gov" target="_blank" class="also-book-link" style="background:#B91C1C">recreation.gov</a>
+      </div>
+      <div class="also-book-row">
+        <span>🤠 Old West Dinner Cookout — Roosevelt (7/2 or 7/3)</span>
+        <a href="https://yellowstonenationalparklodges.com" target="_blank" class="also-book-link" style="background:#B91C1C">yellowstonenationalparklodges.com</a>
+      </div>
+      <div class="also-book-row">
+        <span>🎫 America the Beautiful Pass ($80)</span>
+        <a href="https://store.usgs.gov/pass" target="_blank" class="also-book-link" style="background:#44403C">store.usgs.gov/pass</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PACKING TAB -->
+<div id="tab-packing" class="hidden">
+  <div class="pack-container">
+    <div class="pack-title">PACKING LIST</div>
+    <div class="pack-subtitle">Check items as you pack them. Your list is saved automatically.</div>
+
+    <div class="pack-add-form">
+      <input class="pack-add-input" id="pack-input" type="text" placeholder="Add an item..." onkeydown="if(event.key==='Enter')addCustomItem()">
+      <select class="pack-cat-select" id="pack-cat">
+        <option value="Custom">➕ Custom</option>
+        <option value="Clothing">👕 Clothing</option>
+        <option value="Gear">🎒 Gear</option>
+        <option value="Health">💊 Health</option>
+        <option value="Car Kit">🚗 Car Kit</option>
+        <option value="Documents">📄 Documents</option>
+        <option value="Toiletries">🧴 Toiletries</option>
+      </select>
+      <button class="pack-add-btn" onclick="addCustomItem()">+ Add Item</button>
+    </div>
+
+    <div class="pack-progress">
+      <div class="pack-progress-bar-wrap">
+        <div class="pack-progress-bar" id="progress-bar" style="width:0%"></div>
+      </div>
+      <div class="pack-progress-label" id="progress-label">0 / 0 packed</div>
+    </div>
+
+    <div id="pack-sections"></div>
+
+    <div class="pack-reset">
+      <span class="pack-reset-label">Clear all checkmarks and start fresh</span>
+      <button class="pack-reset-btn" onclick="resetPacking()">Reset Checks</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+
+const days = [
+  {
+    day:1, date:"Sat Jun 27", title:"Arrive + Badlands", drive:"~1h 45m", sleep:"Wall, SD",
+    hotel:"Airbnb — 502 Glenn St, Wall SD", alarm:null, color:"#C2410C",
+    events:[
+      {time:"2:45pm",emoji:"✈️",title:"Land RAP",note:"Rapid City Regional Airport",maps:"https://maps.google.com/?q=Rapid+City+Regional+Airport"},
+      {time:"3:05pm",emoji:"🧳",title:"Baggage claim",note:"~20 min"},
+      {time:"3:30pm",emoji:"🚗",title:"Rental car in hand",note:"Counter is in the terminal"},
+      {time:"3:35pm",emoji:"🛒",title:"Walmart stop",note:"E Mall Dr — water, snacks, sunscreen, bug spray, cooler + ice, headlamp, layers (~30 min)",maps:"https://maps.google.com/?q=Walmart+E+Mall+Dr+Rapid+City+SD"},
+      {time:"4:05pm",emoji:"🛣️",title:"Leave Rapid City east on I-90",note:"~65 mi to Wall"},
+      {time:"5:10pm",emoji:"🏠",title:"Wall — Airbnb check in",note:"502 Glenn St. Drop bags.",maps:"https://maps.google.com/?q=502+Glenn+Street+Wall+SD"},
+      {time:"5:30pm",emoji:"🚗",title:"Leave Wall south on SD-240",note:"~12 min to Badlands entrance"},
+      {time:"5:45pm",emoji:"🏜️",title:"Enter Badlands NP",note:"Flash your America the Beautiful pass",maps:"https://maps.google.com/?q=Badlands+National+Park+South+Dakota"},
+      {time:"5:45pm",emoji:"👁️",title:"Big Badlands Overlook → Pinnacles → Yellow Mounds",note:"Best light of the trip — golden hour on the buttes",maps:"https://maps.google.com/?q=Big+Badlands+Overlook+South+Dakota"},
+      {time:"6:15pm",emoji:"🦕",title:"Fossil Exhibit Trail",note:"Flat paved 0.25 mi loop, real fossils in the ground",maps:"https://maps.google.com/?q=Fossil+Exhibit+Trail+Badlands"},
+      {time:"6:45pm",emoji:"🥾",title:"Notch Trail",note:"Best hike in the park — 1.5 mi RT, ladder climb, canyon slot (~45 min)",maps:"https://maps.google.com/?q=Notch+Trail+Badlands"},
+      {time:"7:30pm",emoji:"🦬",title:"Burns Basin + Bigfoot Pass",note:"Bison and prairie dogs active at dusk",maps:"https://maps.google.com/?q=Burns+Basin+Overlook+Badlands"},
+      {time:"8:00pm",emoji:"🚗",title:"Exit east, loop back to Wall",note:"~25 min"},
+      {time:"8:30pm",emoji:"🍽️",title:"Dinner — Badlands Saloon & Grille",maps:"https://maps.google.com/?q=Badlands+Saloon+Grille+Wall+SD"},
+      {time:"9:30pm",emoji:"😴",title:"Bed",note:"Pack Wind Cave jacket + tomorrow snacks tonight"},
+    ]
+  },
+  {
+    day:2, date:"Sun Jun 28", title:"Rushmore + Custer State Park", drive:"~2h 30m", sleep:"Hill City, SD",
+    hotel:"Best Western Golden Spike Inn & Suites", alarm:"7:00am", color:"#1D4ED8",
+    events:[
+      {time:"7:00am",emoji:"☕",title:"Breakfast, check out Airbnb"},
+      {time:"7:30am",emoji:"🛣️",title:"Leave Wall west on I-90",note:"~1.5 hrs to Black Hills"},
+      {time:"9:00am",emoji:"🗿",title:"Mount Rushmore",note:"Arrive before crowds peak. Presidential Trail (0.6 mi loop), Visitor Center, Sculptor's Studio. Parking ~$10",maps:"https://maps.google.com/?q=Mount+Rushmore+National+Memorial"},
+      {time:"10:45am",emoji:"🚗",title:"Leave Rushmore south → Custer State Park",note:"~45 min"},
+      {time:"11:30am",emoji:"🏞️",title:"Enter Custer State Park",note:"$20/vehicle (not covered by your pass)",maps:"https://maps.google.com/?q=Custer+State+Park+South+Dakota"},
+      {time:"11:30am",emoji:"🪨",title:"Needles Highway (SD-87)",note:"Narrow granite spire corridor, one-lane tunnels, pigtail bridges",maps:"https://maps.google.com/?q=Needles+Highway+Custer+State+Park"},
+      {time:"12:30pm",emoji:"🥪",title:"Lunch at Sylvan Lake",maps:"https://maps.google.com/?q=Sylvan+Lake+Custer+State+Park"},
+      {time:"1:15pm",emoji:"🦬",title:"Wildlife Loop Road (18 mi)",note:"Bison herds, begging burros, pronghorn, prairie dogs",maps:"https://maps.google.com/?q=Wildlife+Loop+Road+Custer+State+Park"},
+      {time:"3:00pm",emoji:"🗿",title:"Optional: Crazy Horse Memorial",note:"~20 min south, separate admission",maps:"https://maps.google.com/?q=Crazy+Horse+Memorial+Custer+SD"},
+      {time:"4:00pm",emoji:"🏨",title:"Check in — Best Western Golden Spike Inn, Hill City",maps:"https://maps.google.com/?q=Best+Western+Golden+Spike+Inn+Hill+City+SD"},
+      {time:"6:30pm",emoji:"🍽️",title:"Dinner in Hill City",maps:"https://maps.google.com/?q=Hill+City+South+Dakota+restaurants"},
+      {time:"8:15pm",emoji:"🚗",title:"Drive to Rushmore for Evening Lighting Ceremony",note:"Arrive by 8:30pm for seats",maps:"https://maps.google.com/?q=Mount+Rushmore+National+Memorial"},
+      {time:"9:00pm",emoji:"🌟",title:"Evening Lighting Ceremony",note:"Ranger talk + 20-min film + veterans ceremony + illumination (~45 min)"},
+      {time:"10:00pm",emoji:"😴",title:"Back to hotel, bed",note:"⚠️ Set alarm for 6:00am — Wind Cave walk-up tomorrow"},
+    ]
+  },
+  {
+    day:3, date:"Mon Jun 29", title:"Wind Cave → Devils Tower", drive:"~3h", sleep:"Hulett, WY",
+    hotel:"Best Western Devils Tower Inn — 229 Hwy 24, Hulett WY", alarm:"6:00am ⚠️", color:"#065F46",
+    events:[
+      {time:"6:00am",emoji:"⏰",title:"WAKE UP — EARLY START",note:"Walk-up line opens at 8am. Being first is everything."},
+      {time:"6:15am",emoji:"☕",title:"Quick breakfast — packed from last night",note:"No sit-down. Eat in the car."},
+      {time:"6:45am",emoji:"🚗",title:"Check out, leave south on US-385",note:"~30 min to Wind Cave"},
+      {time:"7:15am",emoji:"🕳️",title:"Wind Cave NP — arrive at visitor center",note:"~15 min before 8am opening. First in walk-up line. Jacket on — 54°F inside.",maps:"https://maps.google.com/?q=Wind+Cave+National+Park+Visitor+Center"},
+      {time:"8:00am",emoji:"🎟️",title:"Buy walk-up tickets immediately",note:"Natural Entrance Tour: 1.25 hrs, 300 stairs. Sells out within minutes in summer."},
+      {time:"8:30am",emoji:"🦇",title:"Natural Entrance Tour",note:"Underground until ~9:45am. World's densest boxwork formations."},
+      {time:"9:45am",emoji:"🦬",title:"Prairie dog + bison scenic drive",maps:"https://maps.google.com/?q=Wind+Cave+National+Park"},
+      {time:"10:15am",emoji:"🛣️",title:"Leave: US-385 N → US-16 W → I-90 W → WY-24 N",note:"~2.5 hrs to Devils Tower"},
+      {time:"12:00pm",emoji:"⛽",title:"Lunch + gas in Sundance, WY",maps:"https://maps.google.com/?q=Sundance+Wyoming"},
+      {time:"1:00pm",emoji:"🗼",title:"Devils Tower National Monument",maps:"https://maps.google.com/?q=Devils+Tower+National+Monument+Wyoming"},
+      {time:"1:00pm",emoji:"🥾",title:"Tower Trail (1.3 mi paved loop)",note:"Scale changes every 100 yards. Prairie dogs at start. Watch for climbers."},
+      {time:"2:30pm",emoji:"🏛️",title:"Visitor center",note:"Geology and Lakota sacred site history"},
+      {time:"3:15pm",emoji:"🏨",title:"Check in — Best Western Devils Tower Inn, Hulett",maps:"https://maps.google.com/?q=Best+Western+Devils+Tower+Inn+Hulett+WY"},
+      {time:"6:30pm",emoji:"🌅",title:"Return to Tower for golden hour",note:"Columns glow orange and red",maps:"https://maps.google.com/?q=Devils+Tower+National+Monument+Wyoming"},
+      {time:"7:00pm",emoji:"🍽️",title:"Dinner in Hulett",maps:"https://maps.google.com/?q=Hulett+Wyoming+restaurants"},
+      {time:"9:00pm",emoji:"⭐",title:"Tower base stargazing",note:"International Dark Sky site. Bring headlamp.",maps:"https://maps.google.com/?q=Devils+Tower+National+Monument+Wyoming"},
+      {time:"10:00pm",emoji:"😴",title:"Hotel, bed"},
+    ]
+  },
+  {
+    day:4, date:"Tue Jun 30", title:"Devils Tower → TR NP → Glendive", drive:"~4h total", sleep:"Glendive, MT",
+    hotel:"Spark by Hilton Glendive — 201 California St", alarm:"7:30am", color:"#7C3AED",
+    events:[
+      {time:"7:30am",emoji:"☕",title:"Breakfast, check out Hulett"},
+      {time:"8:00am",emoji:"🛣️",title:"Leave: WY-24 → WY-112 → I-94 E toward Medora",note:"~3.5 hrs"},
+      {time:"11:30am",emoji:"👁️",title:"Painted Canyon Overlook — TR NP",note:"First big view of the North Dakota badlands. Lunch from cooler.",maps:"https://maps.google.com/?q=Painted+Canyon+Overlook+Theodore+Roosevelt+National+Park"},
+      {time:"12:00pm",emoji:"🚗",title:"South Unit Scenic Loop (36 mi)",note:"Bison, wild horses, prairie dogs, petrified forest overlook",maps:"https://maps.google.com/?q=Theodore+Roosevelt+National+Park+South+Unit"},
+      {time:"2:30pm",emoji:"🏚️",title:"Maltese Cross Cabin",note:"Roosevelt's original ranch cabin",maps:"https://maps.google.com/?q=Maltese+Cross+Cabin+Theodore+Roosevelt+National+Park"},
+      {time:"3:00pm",emoji:"🥾",title:"Optional: Ridgeline or Coal Vein Trail",note:"0.7–0.8 mi — stretch legs before evening"},
+      {time:"5:30pm",emoji:"🌅",title:"Painted Canyon sunset",note:"Badlands glow red and orange — stay until dark",maps:"https://maps.google.com/?q=Painted+Canyon+Theodore+Roosevelt+National+Park"},
+      {time:"7:30pm",emoji:"🍽️",title:"Dinner in Medora",maps:"https://maps.google.com/?q=Medora+North+Dakota+restaurants"},
+      {time:"8:30pm",emoji:"🛣️",title:"Leave Medora west on I-94 toward Glendive",note:"Only 62 miles, ~55 min flat straight interstate"},
+      {time:"9:30pm",emoji:"🏨",title:"Glendive — check in Spark by Hilton",note:"201 California St",maps:"https://maps.google.com/?q=Spark+Hilton+Glendive+Montana"},
+      {time:"10:00pm",emoji:"😴",title:"Bed",note:"Leave by 8:30am tomorrow — 6 hr drive to Old Faithful"},
+    ]
+  },
+  {
+    day:5, date:"Wed Jul 1", title:"Glendive → Old Faithful", drive:"~6h", sleep:"Yellowstone NP",
+    hotel:"Old Faithful Lodge — Yellowstone NP", alarm:"8:00am", color:"#92400E",
+    events:[
+      {time:"8:00am",emoji:"☕",title:"Breakfast, check out Glendive",note:"Fill cooler, gas up — next reliable gas is Billings"},
+      {time:"8:30am",emoji:"🛣️",title:"Leave Glendive: I-94 W → I-90 W",note:"~2 hrs to Billings"},
+      {time:"10:30am",emoji:"🍽️",title:"Billings — lunch + gas",note:"~30 min. Last good food stop before the park.",maps:"https://maps.google.com/?q=Billings+Montana+restaurants"},
+      {time:"11:00am",emoji:"🛣️",title:"Leave Billings: I-90 W → US-191 S toward West Yellowstone",note:"~3 hrs"},
+      {time:"12:30pm",emoji:"🏔️",title:"Optional: Beartooth Highway detour",note:"US-212 from Red Lodge — one of the most scenic roads in America, 11,000 ft pass. Adds ~1 hr. Check conditions first.",maps:"https://maps.google.com/?q=Beartooth+Highway+Montana"},
+      {time:"2:00pm",emoji:"🏞️",title:"Enter Yellowstone — West entrance",note:"Flash your America the Beautiful pass",maps:"https://maps.google.com/?q=West+Entrance+Yellowstone+National+Park"},
+      {time:"2:30pm",emoji:"💨",title:"Norris Geyser Basin — quick stop",note:"Hottest thermal area in the park. Steamboat Geyser, Porcelain Basin (~30 min).",maps:"https://maps.google.com/?q=Norris+Geyser+Basin+Yellowstone"},
+      {time:"3:30pm",emoji:"🌈",title:"Grand Prismatic Spring — preview",note:"Boardwalk loop ~30 min. You'll do it properly tomorrow.",maps:"https://maps.google.com/?q=Grand+Prismatic+Spring+Yellowstone"},
+      {time:"4:30pm",emoji:"🏨",title:"Check in — Old Faithful Lodge",maps:"https://maps.google.com/?q=Old+Faithful+Lodge+Yellowstone"},
+      {time:"5:30pm",emoji:"💥",title:"Evening Old Faithful eruption",note:"Crowds thin after 5pm. Evening light on steam is gorgeous.",maps:"https://maps.google.com/?q=Old+Faithful+Geyser+Yellowstone"},
+      {time:"6:15pm",emoji:"🥾",title:"Upper Geyser Basin evening walk",note:"Morning Glory Pool, Castle Geyser, Beehive — different atmosphere at dusk",maps:"https://maps.google.com/?q=Upper+Geyser+Basin+Yellowstone"},
+      {time:"8:00pm",emoji:"🍽️",title:"Dinner — Old Faithful Lodge or walk into the Inn dining room",maps:"https://maps.google.com/?q=Old+Faithful+Inn+Yellowstone"},
+      {time:"9:30pm",emoji:"😴",title:"Bed",note:"Check eruption schedule before sleeping — catch first morning eruption"},
+    ]
+  },
+  {
+    day:6, date:"Thu Jul 2", title:"Geysers → Canyon → Roosevelt Lodge", drive:"~3h in-park", sleep:"Yellowstone NP",
+    hotel:"Roosevelt Lodge Cabins", alarm:"7:00am", color:"#0F766E",
+    events:[
+      {time:"7:00am",emoji:"⏰",title:"Wake up — catch morning eruption",note:"Check board the night before for earliest time"},
+      {time:"7:15am",emoji:"💥",title:"Morning Old Faithful eruption",note:"Walk out the door — smaller crowd at dawn",maps:"https://maps.google.com/?q=Old+Faithful+Geyser+Yellowstone"},
+      {time:"8:00am",emoji:"🌈",title:"Grand Prismatic Spring — full visit",note:"Boardwalk loop ~45 min. Walk Fairy Falls trailhead overlook (~1 mi RT) for the aerial view.",maps:"https://maps.google.com/?q=Grand+Prismatic+Spring+Yellowstone"},
+      {time:"9:15am",emoji:"🛣️",title:"Drive north: Old Faithful → Madison → Norris → Canyon",note:"~1.5 hrs"},
+      {time:"10:45am",emoji:"🏞️",title:"Grand Canyon of the Yellowstone",note:"Artist Point for full Lower Falls view. North Rim Drive: Lookout Point, Grandview, Inspiration Point. Give it 1.5 hrs.",maps:"https://maps.google.com/?q=Grand+Canyon+of+the+Yellowstone"},
+      {time:"12:15pm",emoji:"🍽️",title:"Lunch at Canyon Lodge cafeteria",maps:"https://maps.google.com/?q=Canyon+Lodge+Yellowstone"},
+      {time:"1:00pm",emoji:"🛣️",title:"Drive northeast over Dunraven Pass (8,859 ft) → Roosevelt",note:"~45 min, dramatic alpine views",maps:"https://maps.google.com/?q=Dunraven+Pass+Yellowstone"},
+      {time:"1:45pm",emoji:"💧",title:"Tower Fall",note:"Short walk to overlook, 10 min",maps:"https://maps.google.com/?q=Tower+Fall+Yellowstone"},
+      {time:"2:00pm",emoji:"🏨",title:"Check in — Roosevelt Lodge Cabins",note:"Rustic 1920s log cabins. Lamar Valley is 10 minutes away.",maps:"https://maps.google.com/?q=Roosevelt+Lodge+Yellowstone"},
+      {time:"3:00pm",emoji:"🐺",title:"Lamar Valley — afternoon wildlife",note:"Drive slowly east. Slough Creek, Lamar Canyon, Soda Butte pull-outs. Bison, wolves, bears. Binoculars essential.",maps:"https://maps.google.com/?q=Lamar+Valley+Yellowstone"},
+      {time:"6:00pm",emoji:"🌅",title:"Lamar Valley sunset",note:"Bison silhouettes in golden light — one of the great scenes in any national park"},
+      {time:"7:30pm",emoji:"🍽️",title:"Dinner at Roosevelt Lodge",note:"Or Old West Dinner Cookout (wagon ride + steak — book ahead)",maps:"https://maps.google.com/?q=Roosevelt+Lodge+Yellowstone"},
+      {time:"9:00pm",emoji:"😴",title:"Bed",note:"⚠️ Set alarm for 5:30am — Lamar Valley dawn is the crown jewel"},
+    ]
+  },
+  {
+    day:7, date:"Fri Jul 3", title:"Lamar Valley Dawn → Mammoth → Grand Teton", drive:"~4h", sleep:"Grand Teton NP",
+    hotel:"Heart Six Ranch — 16985 Buffalo Valley Rd, Moran WY", alarm:"5:30am ⚠️⚠️", color:"#0369A1",
+    events:[
+      {time:"5:30am",emoji:"⏰",title:"WAKE UP — most important early start",note:"Wolves and bears in Lamar Valley peak at dawn. You're 10 minutes away. Don't waste it."},
+      {time:"5:45am",emoji:"🐺",title:"Lamar Valley — PEAK WILDLIFE WINDOW",note:"Drive east at 5–10 mph, stop constantly. Slough Creek, Lamar Canyon, Soda Butte. Bison, wolves, bears. Binoculars essential.",maps:"https://maps.google.com/?q=Lamar+Valley+Yellowstone"},
+      {time:"8:30am",emoji:"🚗",title:"Drive back to Roosevelt Lodge",note:"~20 min from Lamar"},
+      {time:"9:00am",emoji:"🥞",title:"Quick breakfast at Roosevelt Lodge",note:"Grab something fast — ride starts at 9:30am"},
+      {time:"9:30am",emoji:"🐴",title:"1-Hour Horseback Ride — Roosevelt Corral",note:"✅ BOOKED · $99.99 · 1 Guest · Pickup: Roosevelt Corral. Ride through sagebrush meadows and forested Yellowstone backcountry. Back by 10:30am.",maps:"https://maps.google.com/?q=Roosevelt+Lodge+Corral+Yellowstone+National+Park"},
+      {time:"10:30am",emoji:"🚗",title:"Drive to Mammoth Hot Springs",note:"~45 min from Roosevelt"},
+      {time:"11:15am",emoji:"♨️",title:"Mammoth Hot Springs Terraces",note:"Upper and lower boardwalk — abbreviated to ~45 min today. Active geology, travertine terraces.",maps:"https://maps.google.com/?q=Mammoth+Hot+Springs+Yellowstone"},
+      {time:"12:00pm",emoji:"🏛️",title:"Roosevelt Arch — exit north gate at Gardiner",note:"Quick photo stop at the 1903 original Yellowstone entrance",maps:"https://maps.google.com/?q=Roosevelt+Arch+Gardiner+Montana"},
+      {time:"12:15pm",emoji:"🛣️",title:"Leave Gardiner south on US-89 toward Grand Teton",note:"~3 hrs to Moran"},
+      {time:"1:15pm",emoji:"🍽️",title:"Lunch stop — Livingston or en route",maps:"https://maps.google.com/?q=Livingston+Montana+restaurants"},
+      {time:"2:30pm",emoji:"🏞️",title:"Enter Grand Teton NP",maps:"https://maps.google.com/?q=Grand+Teton+National+Park"},
+      {time:"2:45pm",emoji:"📸",title:"Oxbow Bend pull-off",note:"Mirror reflection of Mt. Moran — one of the best photo stops in any park",maps:"https://maps.google.com/?q=Oxbow+Bend+Grand+Teton+National+Park"},
+      {time:"3:15pm",emoji:"🫐",title:"Jackson Lake Lodge",note:"Huckleberry milkshake + 60-ft Teton-view lobby windows",maps:"https://maps.google.com/?q=Jackson+Lake+Lodge+Grand+Teton"},
+      {time:"3:45pm",emoji:"🏨",title:"Check in — Heart Six Ranch, Moran",note:"16985 Buffalo Valley Rd. Call ahead if arriving after dark — property navigation is tricky without illuminated signage.",maps:"https://maps.google.com/?q=16985+Buffalo+Valley+Road+Moran+WY+83013"},
+      {time:"4:30pm",emoji:"⛰️",title:"Signal Mountain summit drive",note:"Panoramic Teton + Jackson Lake views, 20 min round trip",maps:"https://maps.google.com/?q=Signal+Mountain+Grand+Teton"},
+      {time:"5:00pm",emoji:"⛵",title:"Jenny Lake ferry",note:"Runs until 7pm. 12-min shuttle (~$20 RT). Hidden Falls + Inspiration Point (1.8 mi RT, ~1.5 hrs). Move fast — last ferry is 7pm.",maps:"https://maps.google.com/?q=Jenny+Lake+Grand+Teton"},
+      {time:"7:00pm",emoji:"🍽️",title:"Dinner — Heart Six Ranch on-site restaurant",note:"Two restaurants on property — use them. Jackson town is a 30 min drive and a holiday weekend nightmare.",maps:"https://maps.google.com/?q=16985+Buffalo+Valley+Road+Moran+WY+83013"},
+      {time:"9:30pm",emoji:"😴",title:"Bed",note:"⚠️ Set alarm for 6:30am — Schwabacher calm water before 8am"},
+    ]
+  },
+  {
+    day:8, date:"Sat Jul 4", title:"Grand Teton → Craters → Shoshone Falls", drive:"~5h", sleep:"Twin Falls, ID",
+    hotel:"Hilton Garden Inn Twin Falls", alarm:"6:30am ⚠️", color:"#B91C1C",
+    events:[
+      {time:"6:30am",emoji:"⏰",title:"WAKE UP — Schwabacher Landing",note:"Calm water = mirror Teton reflection. Wind picks up after 8am."},
+      {time:"7:00am",emoji:"🦫",title:"Schwabacher Landing",note:"Snake River beaver ponds Teton reflection. Moose extremely common at dawn.",maps:"https://maps.google.com/?q=Schwabacher+Landing+Grand+Teton"},
+      {time:"7:45am",emoji:"📸",title:"Snake River Overlook",note:"Ansel Adams' exact vantage point",maps:"https://maps.google.com/?q=Snake+River+Overlook+Grand+Teton"},
+      {time:"8:15am",emoji:"🥐",title:"Breakfast at Dornan's in Moose",maps:"https://maps.google.com/?q=Dornans+Moose+Wyoming"},
+      {time:"9:00am",emoji:"🏔️",title:"Leave via Teton Pass (WY-22)",note:"Switchbacks to 8,431 ft summit. Stop for the view.",maps:"https://maps.google.com/?q=Teton+Pass+Wyoming"},
+      {time:"10:30am",emoji:"🛣️",title:"Join US-20 W toward Arco, ID",note:"~2 hrs to Craters of the Moon"},
+      {time:"12:30pm",emoji:"🌋",title:"Craters of the Moon NM",note:"Pick up FREE cave permit at desk. Open 8:30am–6pm.",maps:"https://maps.google.com/?q=Craters+of+the+Moon+National+Monument+Idaho"},
+      {time:"12:45pm",emoji:"🥾",title:"Inferno Cone",note:"Steep 0.4 mi climb, 360° lava field views",maps:"https://maps.google.com/?q=Inferno+Cone+Craters+of+the+Moon"},
+      {time:"1:15pm",emoji:"🌋",title:"Spatter Cones",note:"Mini volcanoes you can peer into",maps:"https://maps.google.com/?q=Spatter+Cones+Craters+Moon"},
+      {time:"2:00pm",emoji:"🔦",title:"Caves Trail — headlamp required",note:"Indian Tunnel, Beauty Cave, Dewdrop Cave",maps:"https://maps.google.com/?q=Indian+Tunnel+Craters+Moon"},
+      {time:"3:00pm",emoji:"🛣️",title:"Leave Craters toward Twin Falls",note:"~1h 45m on US-20"},
+      {time:"4:45pm",emoji:"🏨",title:"Twin Falls — check in Hilton Garden Inn",maps:"https://maps.google.com/?q=Hilton+Garden+Inn+Twin+Falls+Idaho"},
+      {time:"5:30pm",emoji:"💧",title:"Shoshone Falls",note:"212 ft drop, wider than Niagara. Late-afternoon light is ideal.",maps:"https://maps.google.com/?q=Shoshone+Falls+Twin+Falls+Idaho"},
+      {time:"7:00pm",emoji:"🍽️",title:"Dinner — Elevation 486",note:"Snake River Canyon rim views",maps:"https://maps.google.com/?q=Elevation+486+Twin+Falls+Idaho"},
+      {time:"9:15pm",emoji:"🎆",title:"July 4th fireworks over Snake River Canyon",note:"Perrine Bridge area — starts at dusk",maps:"https://maps.google.com/?q=Perrine+Bridge+Twin+Falls+Idaho"},
+      {time:"10:30pm",emoji:"😴",title:"Bed",note:"Leave by 9am tomorrow for 3:10pm flight"},
+    ]
+  },
+  {
+    day:9, date:"Sun Jul 5", title:"Twin Falls → Boise → Fly Out", drive:"~2h", sleep:"Flight home ✈️",
+    hotel:"—", alarm:"7:30am", color:"#6D28D9",
+    events:[
+      {time:"7:30am",emoji:"☕",title:"Breakfast in Twin Falls",note:"Quick — don't linger",maps:"https://maps.google.com/?q=Twin+Falls+Idaho+breakfast"},
+      {time:"8:00am",emoji:"🧳",title:"Check out, load car",note:"Final bag sweep"},
+      {time:"8:15am",emoji:"🛣️",title:"Leave Twin Falls west on I-84",note:"~2 hrs to Boise"},
+      {time:"10:15am",emoji:"⛽",title:"Arrive Boise — GAS UP NOW",note:"Fill tank before car return. Surcharges are steep.",maps:"https://maps.google.com/?q=Boise+Idaho"},
+      {time:"10:30am",emoji:"🏙️",title:"Quick Boise stop — pick ONE",note:"Basque Block (Bar Gernika + Basque Museum), Freak Alley murals, or River Greenbelt",maps:"https://maps.google.com/?q=Basque+Block+Boise+Idaho"},
+      {time:"12:00pm",emoji:"🍽️",title:"Lunch near BOI",maps:"https://maps.google.com/?q=restaurants+near+Boise+Airport"},
+      {time:"12:15pm",emoji:"🚗",title:"BOI car return",note:"15 min walk to terminal",maps:"https://maps.google.com/?q=Boise+Airport+BOI"},
+      {time:"12:30pm",emoji:"🛄",title:"Bag drop + check in"},
+      {time:"1:40pm",emoji:"🛃",title:"Through security",note:"BOI is small — 20 min is plenty"},
+      {time:"3:10pm",emoji:"✈️",title:"TAKEOFF — fly home",note:"9 days · 5 states · 1,500+ miles · Well done.",maps:"https://maps.google.com/?q=Boise+Airport"},
+    ]
+  },
+];
+
+const hotels = [
+  {night:1,date:"6/27",city:"Wall, SD",hotel:"Airbnb — 502 Glenn St",bookUrl:"https://www.airbnb.com",bookLabel:"airbnb.com",phone:null,priority:"done",address:"502 Glenn Street, Wall SD",maps:"https://maps.google.com/?q=502+Glenn+Street+Wall+SD+57790"},
+  {night:2,date:"6/28",city:"Hill City, SD",hotel:"Best Western Golden Spike Inn & Suites",bookUrl:"https://www.bestwestern.com/en_US/book/hotel-rooms.56095.html",bookLabel:"bestwestern.com",phone:null,priority:"done",address:"Hill City, SD",maps:"https://maps.google.com/?q=Best+Western+Golden+Spike+Inn+Hill+City+SD"},
+  {night:3,date:"6/29",city:"Hulett, WY",hotel:"Best Western Devils Tower Inn",bookUrl:"https://www.bestwestern.com/en_US/book/hotel-rooms.16054.html",bookLabel:"bestwestern.com",phone:null,priority:"done",address:"229 Highway 24, Hulett WY 82720",maps:"https://maps.google.com/?q=229+Highway+24+Hulett+WY+82720"},
+  {night:4,date:"6/30",city:"Glendive, MT",hotel:"Spark by Hilton Glendive",bookUrl:"https://www.hilton.com/en/hotels/gdvspup-spark-glendive/",bookLabel:"hilton.com",phone:null,priority:"done",address:"201 California St, Glendive MT 59330",maps:"https://maps.google.com/?q=201+California+St+Glendive+MT+59330"},
+  {night:5,date:"7/1",city:"Yellowstone NP",hotel:"Old Faithful Lodge",bookUrl:"https://www.yellowstonenationalparklodges.com/lodgings/cabin/old-faithful-lodge-cabins/",bookLabel:"yellowstonenationalparklodges.com",phone:"307-344-7381",priority:"done",address:"Old Faithful, Yellowstone National Park WY",maps:"https://maps.google.com/?q=Old+Faithful+Lodge+Yellowstone+National+Park+WY"},
+  {night:6,date:"7/2",city:"Yellowstone NP",hotel:"Roosevelt Lodge Cabins",bookUrl:"https://www.yellowstonenationalparklodges.com/lodgings/cabin/roosevelt-lodge-cabins/",bookLabel:"yellowstonenationalparklodges.com",phone:"307-344-7381",priority:"done",address:"Tower-Roosevelt, Yellowstone National Park WY",maps:"https://maps.google.com/?q=Roosevelt+Lodge+Yellowstone+National+Park+WY"},
+  {night:7,date:"7/3",city:"Moran, WY",hotel:"Heart Six Ranch",bookUrl:"https://www.heartsix.com",bookLabel:"heartsix.com",phone:"307-543-2477",priority:"done",address:"16985 Buffalo Valley Road, Moran WY 83013",maps:"https://maps.google.com/?q=16985+Buffalo+Valley+Road+Moran+WY+83013"},
+  {night:8,date:"7/4",city:"Twin Falls, ID",hotel:"Hilton Garden Inn Twin Falls",bookUrl:"https://www.hilton.com/en/hotels/twftwgi-hilton-garden-inn-twin-falls/",bookLabel:"hilton.com",phone:null,priority:"book",address:"Twin Falls, ID",maps:"https://maps.google.com/?q=Hilton+Garden+Inn+Twin+Falls+Idaho"},
+];
+
+const defaultPackingItems = [
+  // Clothing
+  {id:"c1",cat:"Clothing",emoji:"👕",label:"3–4 moisture-wicking t-shirts",note:"Quick dry, not cotton"},
+  {id:"c2",cat:"Clothing",emoji:"🧥",label:"2 long-sleeve sun shirts",note:"Arms get torched in Badlands + Craters"},
+  {id:"c3",cat:"Clothing",emoji:"🧤",label:"Light fleece or midlayer",note:"Lamar Valley 5:30am, Gardiner evenings"},
+  {id:"c4",cat:"Clothing",emoji:"🧥",label:"Packable puffy jacket",note:"Yellowstone mornings, Wind Cave 54°F"},
+  {id:"c5",cat:"Clothing",emoji:"🌧️",label:"Rain jacket / wind shell",note:"Afternoon thunderstorms every day in this region"},
+  {id:"c6",cat:"Clothing",emoji:"👖",label:"2–3 pairs hiking pants / convertibles"},
+  {id:"c7",cat:"Clothing",emoji:"🩳",label:"1 pair shorts",note:"Badlands and Craters get hot"},
+  {id:"c8",cat:"Clothing",emoji:"👗",label:"1 pair casual pants or jeans",note:"Medora Musical, Jackson dinner"},
+  {id:"c9",cat:"Clothing",emoji:"🧦",label:"5–6 pairs wool hiking socks",note:"Blister prevention on Notch Trail + Inspiration Point"},
+  {id:"c10",cat:"Clothing",emoji:"🧣",label:"Warm beanie",note:"Lamar Valley 5:30am"},
+  {id:"c11",cat:"Clothing",emoji:"🧢",label:"Sun hat with brim",note:"Non-negotiable — Badlands, Craters, Devils Tower are exposed"},
+  {id:"c12",cat:"Clothing",emoji:"🩱",label:"Swimsuit",note:"Hotel pools, Twin Falls"},
+  {id:"c13",cat:"Clothing",emoji:"👟",label:"Hiking boots or trail runners",note:"Wind Cave stairs, Notch Trail, Inspiration Point — no sneakers"},
+  {id:"c14",cat:"Clothing",emoji:"👞",label:"Casual walking shoes / sneakers",note:"Town dinners, airports"},
+  {id:"c15",cat:"Clothing",emoji:"🩴",label:"Flip flops / sandals",note:"Hotel room, pool"},
+  // Gear
+  {id:"g1",cat:"Gear",emoji:"🎒",label:"Day pack (20–30L)",note:"Carries water, layers, snacks for all hikes"},
+  {id:"g2",cat:"Gear",emoji:"💧",label:"2 water bottles or hydration reservoir (3L)",note:"Badlands and Craters are hot and dry — no water mid-loop",urgent:true},
+  {id:"g3",cat:"Gear",emoji:"🔦",label:"Headlamp",note:"Wind Cave tour, Craters lava tubes, Devils Tower stargazing",urgent:true},
+  {id:"g4",cat:"Gear",emoji:"🔋",label:"Extra headlamp batteries or rechargeable"},
+  {id:"g5",cat:"Gear",emoji:"🔭",label:"Binoculars",note:"Essential for Lamar Valley wolves and bears",urgent:true},
+  {id:"g6",cat:"Gear",emoji:"📱",label:"Phone + charger"},
+  {id:"g7",cat:"Gear",emoji:"🔋",label:"Portable battery bank",note:"Long driving days + patchy signal drain battery fast"},
+  {id:"g8",cat:"Gear",emoji:"🚗",label:"Car charger / USB adapter"},
+  {id:"g9",cat:"Gear",emoji:"📍",label:"Google Maps offline tiles downloaded",note:"SD, WY, ND, MT, ID — cell signal is patchy everywhere",urgent:true},
+  {id:"g10",cat:"Gear",emoji:"📱",label:"NPS App downloaded",note:"Old Faithful eruption predictions, offline park maps"},
+  // Health
+  {id:"h1",cat:"Health",emoji:"☀️",label:"Sunscreen SPF 50+",note:"Reapply every 2 hrs in Badlands and Craters",urgent:true},
+  {id:"h2",cat:"Health",emoji:"💋",label:"Lip balm with SPF"},
+  {id:"h3",cat:"Health",emoji:"🦟",label:"Insect repellent (DEET-based)",note:"Mosquitoes at Schwabacher Landing, Lamar Valley, TR"},
+  {id:"h4",cat:"Health",emoji:"🧴",label:"Hand sanitizer"},
+  {id:"h5",cat:"Health",emoji:"🩹",label:"Blister treatment / moleskin",note:"Wind Cave stairs + Inspiration Point are the likeliest spots"},
+  {id:"h6",cat:"Health",emoji:"💊",label:"Ibuprofen / Tylenol"},
+  {id:"h7",cat:"Health",emoji:"💊",label:"Antacids"},
+  {id:"h8",cat:"Health",emoji:"💊",label:"Any prescriptions",note:"Pack extra days in case of delays"},
+  {id:"h9",cat:"Health",emoji:"🩺",label:"Personal first aid kit",note:"Bandages, antiseptic wipes, athletic tape"},
+  {id:"h10",cat:"Health",emoji:"🧃",label:"Electrolyte packets",note:"Liquid IV or similar — Badlands heat + Craters dehydrate fast"},
+  // Car Kit
+  {id:"k1",cat:"Car Kit",emoji:"🧊",label:"Cooler + ice",note:"Buy at Walmart Day 1 — keeps water cold on hot driving days",urgent:true},
+  {id:"k2",cat:"Car Kit",emoji:"🍫",label:"Snacks for driving days",note:"Nuts, bars, jerky — important on the 6hr Day 5 transit"},
+  {id:"k3",cat:"Car Kit",emoji:"🧻",label:"Paper towels + wet wipes"},
+  {id:"k4",cat:"Car Kit",emoji:"🗑️",label:"Trash bag",note:"Keep the car clean for 9 days"},
+  {id:"k5",cat:"Car Kit",emoji:"🕶️",label:"Sunglasses — 2 pairs if possible",note:"Prairie sun is relentless"},
+  {id:"k6",cat:"Car Kit",emoji:"📱",label:"Car phone mount"},
+  {id:"k7",cat:"Car Kit",emoji:"🗺️",label:"Physical US road atlas",note:"The one you hope you never need"},
+  // Documents
+  {id:"d1",cat:"Documents",emoji:"🪪",label:"Photo ID + credit/debit cards"},
+  {id:"d2",cat:"Documents",emoji:"🎫",label:"America the Beautiful pass ($80)",note:"Buy online or at first gate — covers Badlands, TR, Yellowstone",urgent:true},
+  {id:"d3",cat:"Documents",emoji:"📋",label:"Wind Cave tour confirmation",note:"recreation.gov"},
+  {id:"d4",cat:"Documents",emoji:"📋",label:"All hotel confirmations",note:"Screenshot offline — cell is patchy everywhere"},
+  {id:"d5",cat:"Documents",emoji:"📋",label:"Car rental confirmation"},
+  {id:"d6",cat:"Documents",emoji:"📋",label:"Flight confirmations both ends"},
+  {id:"d7",cat:"Documents",emoji:"💵",label:"Cash (~$100–150)",note:"Some Medora spots prefer cash, small-town gaps exist"},
+  // Toiletries
+  {id:"t1",cat:"Toiletries",emoji:"🧴",label:"After-sun lotion / aloe",note:"You will burn"},
+  {id:"t2",cat:"Toiletries",emoji:"🧼",label:"Standard toiletries kit"},
+  {id:"t3",cat:"Toiletries",emoji:"👕",label:"Laundry bag",note:"Separate dirty clothes — 9 days gets messy"},
+  {id:"t4",cat:"Toiletries",emoji:"🧺",label:"Small travel detergent packets",note:"Sink wash mid-trip if needed"},
+];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+
+let activeDay = 0;
+let activeTab = 'itinerary';
+let collapsedSections = {};
+
+function getPackingState() {
+  try {
+    const saved = localStorage.getItem('roadtrip_packing_2026');
+    if (saved) return JSON.parse(saved);
+  } catch(e) {}
+  return { checked: {}, custom: [] };
+}
+
+function savePackingState(state) {
+  try { localStorage.setItem('roadtrip_packing_2026', JSON.stringify(state)); } catch(e) {}
+}
+
+// ─── TABS ─────────────────────────────────────────────────────────────────────
+
+function showTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('tab-itinerary').classList.toggle('hidden', tab !== 'itinerary');
+  document.getElementById('tab-hotels').classList.toggle('hidden', tab !== 'hotels');
+  document.getElementById('tab-packing').classList.toggle('hidden', tab !== 'packing');
+  if (tab === 'packing') renderPacking();
+}
+
+// ─── ITINERARY ────────────────────────────────────────────────────────────────
+
+function renderDaySelector() {
+  const el = document.getElementById('day-selector');
+  el.innerHTML = days.map((d, i) => `
+    <button class="day-btn" onclick="selectDay(${i})" id="day-btn-${i}"
+      style="${i === activeDay ? `background:${d.color};color:white;border-color:${d.color}` : ''}">
+      DAY ${d.day}<br><span class="day-sub">${d.date.split(' ').slice(1).join(' ')}</span>
+    </button>
+  `).join('');
+}
+
+function renderDay() {
+  const d = days[activeDay];
+
+  document.getElementById('day-header').style.background = d.color;
+  document.getElementById('day-header').innerHTML = `
+    <div class="day-header-eyebrow">DAY ${d.day} · ${d.date.toUpperCase()}</div>
+    <h2>${d.title}</h2>
+    <div class="day-meta">
+      <div class="day-meta-pill">🚗 ${d.drive}</div>
+      <div class="day-meta-pill">🛏️ ${d.sleep}</div>
+      ${d.alarm ? `<div class="day-meta-pill alarm">⏰ ${d.alarm}</div>` : ''}
+    </div>
+    <div class="day-hotel">🏨 ${d.hotel}</div>
+  `;
+
+  document.getElementById('timeline').innerHTML = d.events.map((ev, i) => `
+    <div class="timeline-row">
+      <div class="timeline-left">
+        <div class="timeline-time" style="color:${d.color}">${ev.time}</div>
+        ${i < d.events.length - 1 ? '<div class="timeline-line"></div>' : ''}
+      </div>
+      <div class="timeline-card" style="border-left-color:${d.color}">
+        <div class="timeline-card-inner">
+          <div style="flex:1">
+            <div class="timeline-card-title ${ev.note ? 'has-note' : ''}">${ev.emoji} ${ev.title}</div>
+            ${ev.note ? `<div class="timeline-card-note">${ev.note}</div>` : ''}
+          </div>
+          ${ev.maps ? `<a href="${ev.maps}" target="_blank" class="maps-btn">📍 Maps</a>` : ''}
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+  prevBtn.disabled = activeDay === 0;
+  nextBtn.style.background = d.color;
+  nextBtn.disabled = activeDay === days.length - 1;
+}
+
+function selectDay(i) {
+  activeDay = i;
+  renderDaySelector();
+  renderDay();
+  document.getElementById('day-selector').children[i].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+}
+
+function changeDay(dir) {
+  const newDay = activeDay + dir;
+  if (newDay >= 0 && newDay < days.length) selectDay(newDay);
+}
+
+// ─── HOTELS ──────────────────────────────────────────────────────────────────
+
+function renderHotels() {
+  const cfg = {
+    done: {label:'✅ BOOKED', bg:'#ECFDF5', color:'#065F46', border:'#6EE7B7'},
+    book: {label:'⚠️ BOOK TODAY', bg:'#FEE2E2', color:'#991B1B', border:'#FCA5A5'},
+  };
+  document.getElementById('hotels-list').innerHTML = hotels.map(h => {
+    const c = cfg[h.priority];
+    return `
+      <div class="hotel-card" style="background:${c.bg};border-color:${c.border}">
+        <div class="hotel-card-header" style="background:${c.color}">
+          <span>NIGHT ${h.night} · ${h.date}</span><span>${c.label}</span>
+        </div>
+        <div class="hotel-card-body">
+          <div class="hotel-city">${h.city}</div>
+          <div class="hotel-name">${h.hotel}</div>
+          <div class="hotel-address">${h.address}</div>
+          <div class="hotel-links">
+            <a href="${h.bookUrl}" target="_blank" class="hotel-link" style="background:${c.color}">🌐 Book Hotel</a>
+            <a href="${h.maps}" target="_blank" class="hotel-link" style="background:#15803D">📍 Map</a>
+            ${h.phone ? `<span class="hotel-phone">📞 ${h.phone}</span>` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ─── PACKING ─────────────────────────────────────────────────────────────────
+
+function getAllItems() {
+  const state = getPackingState();
+  const customItems = (state.custom || []).map(item => ({...item, isCustom: true}));
+  return [...defaultPackingItems, ...customItems];
+}
+
+function renderPacking() {
+  const state = getPackingState();
+  const allItems = getAllItems();
+  const cats = ['Clothing','Gear','Health','Car Kit','Documents','Toiletries','Custom'];
+  const catEmojis = {'Clothing':'👕','Gear':'🎒','Health':'💊','Car Kit':'🚗','Documents':'📄','Toiletries':'🧴','Custom':'➕'};
+
+  const checkedCount = allItems.filter(item => state.checked[item.id]).length;
+  const total = allItems.length;
+  const pct = total > 0 ? Math.round((checkedCount / total) * 100) : 0;
+
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = `${checkedCount} / ${total} packed`;
+
+  const sections = document.getElementById('pack-sections');
+  sections.innerHTML = cats.map(cat => {
+    const items = allItems.filter(i => i.cat === cat);
+    if (items.length === 0) return '';
+    const isOpen = !collapsedSections[cat];
+    const doneCount = items.filter(i => state.checked[i.id]).length;
+
+    return `
+      <div class="pack-section">
+        <div class="pack-section-header" onclick="toggleSection('${cat}')">
+          <span class="pack-section-title">${catEmojis[cat]} ${cat}</span>
+          <span class="pack-section-count">${doneCount}/${items.length}</span>
+          <span class="pack-section-chevron ${isOpen ? 'open' : ''}">▶</span>
+        </div>
+        <div class="pack-items" ${!isOpen ? 'style="display:none"' : ''} id="section-${cat.replace(/\s/g,'-')}">
+          ${items.map(item => `
+            <div class="pack-item ${state.checked[item.id] ? 'packed' : ''}" id="item-${item.id}">
+              <div class="pack-check ${state.checked[item.id] ? 'checked' : ''}" onclick="toggleItem('${item.id}')"></div>
+              <span class="pack-item-emoji">${item.emoji}</span>
+              <div style="flex:1;min-width:0">
+                <div class="pack-item-label">${item.label}</div>
+                ${item.note ? `<div class="pack-item-note">${item.note}</div>` : ''}
+              </div>
+              ${item.urgent ? `<span class="pack-item-urgent">MUST HAVE</span>` : ''}
+              ${item.isCustom ? `<button class="pack-delete" onclick="deleteCustomItem('${item.id}')" title="Remove">✕</button>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleSection(cat) {
+  collapsedSections[cat] = !collapsedSections[cat];
+  renderPacking();
+}
+
+function toggleItem(id) {
+  const state = getPackingState();
+  state.checked[id] = !state.checked[id];
+  savePackingState(state);
+  renderPacking();
+}
+
+function addCustomItem() {
+  const input = document.getElementById('pack-input');
+  const cat = document.getElementById('pack-cat').value;
+  const label = input.value.trim();
+  if (!label) return;
+
+  const state = getPackingState();
+  const newItem = {
+    id: 'custom_' + Date.now(),
+    cat: cat,
+    emoji: '📦',
+    label: label,
+    isCustom: true
+  };
+  state.custom = state.custom || [];
+  state.custom.push(newItem);
+  savePackingState(state);
+
+  input.value = '';
+  collapsedSections[cat] = false;
+  renderPacking();
+}
+
+function deleteCustomItem(id) {
+  const state = getPackingState();
+  state.custom = (state.custom || []).filter(i => i.id !== id);
+  delete state.checked[id];
+  savePackingState(state);
+  renderPacking();
+}
+
+function resetPacking() {
+  if (!confirm('Clear all checkmarks? Your custom items will be kept.')) return;
+  const state = getPackingState();
+  state.checked = {};
+  savePackingState(state);
+  renderPacking();
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+
+renderDaySelector();
+renderDay();
+renderHotels();
+</script>
+</body>
+</html>
